@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo A/B – Proximidad + Región Común</title>
+  <style>
+    :root{
+      --bg: #0b0d10;
+      --grad1: #0ea5e91a; /* cyan */
+      --grad2: #22c55e14; /* green */
+      --surface: #111418;
+      --surface-2:#161b21;
+      --text: #e6e8eb;
+      --muted:#a7b0ba;
+      --primary:#0ea5e9;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+      --border: #223041;
+      --ring: #0ea5e94d;
+      --shadow: 0 24px 60px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 12% -10%, var(--grad1), transparent 60%),
+        radial-gradient(900px 700px at 95% 10%, var(--grad2), transparent 60%),
+        var(--bg);
+    }
+    .container{ max-width:1100px; margin-inline:auto; padding:28px 18px 48px; }
+
+    header{ display:grid; gap:8px; margin-bottom:18px; }
+    h1{ font-size:clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); margin:0; }
+    .lead{ color:var(--muted); margin:0; }
+
+    .shell{ display:grid; grid-template-columns: minmax(320px, 380px) 1fr; gap:24px; align-items:start; position:relative; isolation:isolate; }
+    @media (max-width: 960px){ .shell{ grid-template-columns: 1fr; } }
+
+    .card{ background:linear-gradient(180deg, var(--surface-2), var(--surface)); border:1px solid var(--border); border-radius:16px; box-shadow: var(--shadow); }
+
+    .panel{ padding:16px; position:relative; z-index:2; }
+    .panel h2{ font-size:1.05rem; margin:0 0 8px; color:#d5dbe2; }
+
+    .segmented{ display:flex; background:#0d1217; border:1px solid var(--border); border-radius:12px; padding:4px; gap:4px; }
+    .segmented button{ flex:1; border:none; padding:10px 12px; border-radius:10px; color:var(--text); background:transparent; cursor:pointer; font-weight:600; }
+    .segmented button[aria-selected="true"]{ background: #0f1620; outline:2px solid var(--ring); }
+
+    .badges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .badge{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:999px; padding:6px 10px; font-size:.88rem; background:#0f1318; }
+    .dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); box-shadow:0 0 0 3px rgba(255,255,255,.04) inset; }
+    .dot.ok{ background:var(--ok); } .dot.bad{ background:var(--bad); }
+
+    .desc{ display:none; color:var(--muted); line-height:1.55; }
+    .desc.active{ display:block; }
+
+    .preview{ position:relative; z-index:1; border-radius:16px; overflow:hidden; }
+    .preview .toolbar{ display:flex; align-items:center; gap:8px; padding:10px 12px; background:#0f1318; border-bottom:1px solid var(--border); }
+    .toolbar .spacer{ flex:1; }
+    .toolbar a{ color:var(--text); text-decoration:none; border:1px solid var(--border); border-radius:10px; padding:8px 10px; }
+    .toolbar a:hover{ background:#0e1217; }
+
+    /* Alturas controladas para evitar cortes y solapamientos */
+    iframe{ width:100%; height: clamp(560px, 68vh, 820px); border:0; display:block; background:#0e1217; }
+    @media (max-width: 960px){ iframe{ height: clamp(520px, 70vh, 760px); } }
+
+    .law-list{ display:grid; gap:10px; margin-top:10px; }
+    .law{ display:flex; gap:10px; align-items:flex-start; border:1px dashed var(--border); border-radius:12px; padding:10px 12px; background:#0f1318; }
+    .law strong{ display:block; color:#dce2e9; min-width:9.5ch; }
+
+    footer{ color:var(--muted); font-size:.9rem; margin-top:18px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Demostración A/B — Ley de Proximidad & Ley de Región Común</h1>
+      <p class="lead">Compará una versión que <strong>cumple</strong> con las leyes de Gestalt y otra que <strong>las rompe</strong>. Usá el selector para alternar la vista y leé la explicación breve.</p>
+    </header>
+
+    <div class="shell">
+      <!-- Lado izquierdo: controles y descripción -->
+      <aside class="card panel" aria-label="Controles y descripción">
+        <h2>Elegí la versión</h2>
+        <div class="segmented" role="tablist" aria-label="Cambiar versión">
+          <button id="tab-a" role="tab" aria-selected="true" data-target="a">Versión A — Cumple</button>
+          <button id="tab-b" role="tab" aria-selected="false" data-target="b">Versión B — Rompe</button>
+        </div>
+
+        <div class="badges" aria-live="polite">
+          <span class="badge"><span class="dot ok" id="dot-region"></span> Región Común <small id="status-region">(cumple)</small></span>
+          <span class="badge"><span class="dot ok" id="dot-prox"></span> Proximidad <small id="status-prox">(cumple)</small></span>
+        </div>
+
+        <section class="desc active" id="desc-a">
+          <p>En esta versión agrupamos campos relacionados dentro de <strong>regiones comunes</strong> usando <code>&lt;fieldset&gt;</code> con borde y fondo, y aplicamos <strong>proximidad</strong> colocando pares lógicos (p. ej., Nombre/Apellido) juntos y separando bien las secciones. Esto mejora el escaneo visual y reduce la carga cognitiva. Resultado: más claro, más rápido y menos errores.</p>
+          <div class="law-list">
+            <div class="law">
+                <strong>Región Común</strong>
+                <span>Delimitamos <em>Datos personales</em> y <em>Datos de acceso</em> con un contenedor consistente (borde + fondo) que indica pertenencia.</span>
+            </div>              
+            <div class="law"><strong>Proximidad</strong> Campos relacionados comparten fila/columna y espacios cortos; grupos distintos tienen separación mayor.</div>
+          </div>
+        </section>
+
+        <section class="desc" id="desc-b">
+          <p>Acá retiramos los contenedores, <strong>rompiendo la región común</strong>; además, dispersamos pares que deberían permanecer juntos, <strong>rompiendo la proximidad</strong> (p. ej., Confirmar contraseña lejos de Contraseña). El usuario tarda más, se confunde y es más propenso a equivocarse.</p>
+          <div class="law-list">
+            <div class="law"><strong>Región Común</strong> Sin bordes ni fondos que agrupen; todo queda en el mismo plano sin pertenencia clara.</div>
+            <div class="law"><strong>Proximidad</strong> Separaciones desiguales y misalineadas que mezclan relaciones y dificultan el escaneo.</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Lado derecho: preview -->
+      <section class="card preview" aria-label="Previsualización">
+        <div class="toolbar">
+          <strong id="title">Vista: Versión A (Cumple)</strong>
+          <span class="spacer"></span>
+          <a id="openLink" href="version-a.html" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
+        </div>
+        <iframe id="frame" src="version-a.html" title="Previsualización de la versión"></iframe>
+      </section>
+    </div>
+
+    <footer>
+      Román
+    </footer>
+  </div>
+
+  <script>
+    const tabA = document.getElementById('tab-a');
+    const tabB = document.getElementById('tab-b');
+    const frame = document.getElementById('frame');
+    const title = document.getElementById('title');
+    const link = document.getElementById('openLink');
+    const dA = document.getElementById('desc-a');
+    const dB = document.getElementById('desc-b');
+    const dotRegion = document.getElementById('dot-region');
+    const dotProx = document.getElementById('dot-prox');
+    const stRegion = document.getElementById('status-region');
+    const stProx = document.getElementById('status-prox');
+
+    function setActive(which){
+      const isA = which === 'a';
+      tabA.setAttribute('aria-selected', isA);
+      tabB.setAttribute('aria-selected', !isA);
+      dA.classList.toggle('active', isA);
+      dB.classList.toggle('active', !isA);
+      frame.src = isA ? 'version-a.html' : 'version-b.html';
+      link.href = isA ? 'version-a.html' : 'version-b.html';
+      title.textContent = isA ? 'Vista: Versión A (Cumple)' : 'Vista: Versión B (Rompe)';
+      // Badges (cumple/rompe)
+      dotRegion.classList.toggle('ok', isA);
+      dotRegion.classList.toggle('bad', !isA);
+      dotProx.classList.toggle('ok', isA);
+      dotProx.classList.toggle('bad', !isA);
+      stRegion.textContent = isA ? '(cumple)' : '(rompe)';
+      stProx.textContent = isA ? '(cumple)' : '(rompe)';
+    }
+
+    tabA.addEventListener('click', () => setActive('a'));
+    tabB.addEventListener('click', () => setActive('b'));
+  </script>
+</body>
+</html>

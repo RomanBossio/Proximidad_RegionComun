@@ -1,0 +1,41 @@
+/* Estilos intencionalmente inconsistentes para romper las leyes */
+:root{
+    --bg: #0b0d10;
+    --text: #e6e8eb;
+    --border: #233042;
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; background:var(--bg); color:var(--text); }
+    .container{ max-width:720px; margin: 30px auto; padding:0 16px; }
+    
+    
+    h1{ margin:0 0 6px }
+    
+    
+    /* Sin tarjeta ni fondo, todo flota en el mismo plano (sin región común) */
+    .form{ padding: 6px 0; }
+    
+    
+    .field{ display:grid; gap:4px; margin: 6px 0; }
+    label{ font-size:.95rem; }
+    input{
+    padding:8px 10px; border-radius:4px; border:1px solid var(--border); background:#0f1318; color:var(--text);
+    }
+    
+    
+    /* Separaciones desiguales que confunden la relación entre elementos */
+    .spacer-xl{ height:48px; }
+    
+    
+    /* Misalineación a propósito (mezcla grupos que no corresponden) */
+    .row-misaligned{ display:grid; grid-template-columns: 140px 1fr; column-gap: 28px; align-items:end; }
+    .row-misaligned .narrow input{ width:130px; }
+    
+    
+    /* Botón lejos del bloque de campos (rompe proximidad con el formulario) */
+    .actions-far{ display:flex; justify-content:flex-start; margin-top:44px; margin-left:280px; }
+    .btn{ background:#0ea5e9; color:#081018; border:none; border-radius:8px; padding:10px 14px; cursor:pointer; }
+    .btn:hover{ filter:brightness(1.06) }
+    
+    
+    /* Sin media queries para mantener problemas de proximidad también en mobile */
